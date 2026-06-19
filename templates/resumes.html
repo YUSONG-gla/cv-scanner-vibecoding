@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}简历管理 · Talent Desk{% endblock %}
+{% block page_title %}简历管理{% endblock %}
+{% block page_subtitle %}上传、AI 解析、审核并分类候选人资料{% endblock %}
+{% block content %}
+  <section class="resume-layout">
+    <article class="panel upload-panel">
+      <div class="panel-header">
+        <h2>上传简历</h2>
+      </div>
+      <form method="post" action="/resumes/upload" enctype="multipart/form-data" class="upload-form">
+        <label class="drop-zone">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+          <strong>选择 PDF / Word 简历</strong>
+          <span>支持 .pdf .doc .docx</span>
+          <input name="resume_file" type="file" accept=".pdf,.doc,.docx" required>
+        </label>
+        <label>
+          投递岗位
+          <select name="position_id" required>
+            {% for position in positions %}
+              <option value="{{ position.id }}">{{ position.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <button class="btn primary full" type="submit">上传并解析</button>
+      </form>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header split">
+        <h2>简历数据库</h2>
+        <form class="filters" method="get" action="/resumes">
+          <input name="q" value="{{ q }}" placeholder="搜索姓名、技能、岗位">
+          <select name="position_id">
+            <option value="">全部岗位</option>
+            {% for position in positions %}
+              <option value="{{ position.id }}" {% if position_id == position.id %}selected{% endif %}>{{ position.title }}</option>
+            {% endfor %}
+          </select>
+          <select name="status_filter">
+            <option value="">全部状态</option>
+            {% for status in statuses %}
+              <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn" type="submit">筛选</button>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>候选人</th>
+              <th>岗位</th>
+              <th>技能</th>
+              <th>状态</th>
+              <th>审核</th>
+              <th>上传时间</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for candidate in candidates %}
+              <tr>
+                <td>
+                  <strong>{{ candidate.name }}</strong>
+                  <small>{{ candidate.email or candidate.phone or "No contact" }}</small>
+                </td>
+                <td>{{ candidate.position.title }}</td>
+                <td class="truncate">{{ candidate.skills }}</td>
+                <td><span class="status {{ candidate.status | lower }}">{{ candidate.status }}</span></td>
+                <td><span class="badge">{{ candidate.review_status }}</span></td>
+                <td>{{ candidate.created_at.strftime("%Y-%m-%d") }}</td>
+                <td><a class="btn small" href="/candidates/{{ candidate.id }}">查看</a></td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="7" class="empty">还没有候选人。先上传一份简历开始。</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+{% endblock %}

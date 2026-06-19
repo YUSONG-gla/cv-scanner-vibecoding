@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ candidate.name }} · Talent Desk{% endblock %}
+{% block page_title %}{{ candidate.name }} · 候选人详情{% endblock %}
+{% block page_subtitle %}{{ candidate.position.title }} · AI 解析结果可编辑{% endblock %}
+{% block top_actions %}
+  <a class="btn" href="/resumes">返回列表</a>
+{% endblock %}
+{% block content %}
+  <form method="post" action="/candidates/{{ candidate.id }}" class="detail-layout">
+    <section class="panel">
+      <div class="panel-header">
+        <h2>AI 解析资料</h2>
+        <span class="badge">{{ candidate.review_status }}</span>
+      </div>
+      <div class="form-grid">
+        <label>
+          姓名
+          <input name="name" value="{{ candidate.name }}" required>
+        </label>
+        <label>
+          性别
+          <input name="gender" value="{{ candidate.gender }}">
+        </label>
+        <label>
+          邮箱
+          <input name="email" value="{{ candidate.email }}">
+        </label>
+        <label>
+          电话
+          <input name="phone" value="{{ candidate.phone }}">
+        </label>
+        <label>
+          所在地
+          <input name="location" value="{{ candidate.location }}">
+        </label>
+        <label>
+          经验年限
+          <input name="years_experience" value="{{ candidate.years_experience }}">
+        </label>
+        <label>
+          投递岗位
+          <select name="position_id">
+            {% for position in positions %}
+              <option value="{{ position.id }}" {% if candidate.position_id == position.id %}selected{% endif %}>{{ position.title }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          候选人状态
+          <select name="status_value">
+            {% for status in statuses %}
+              <option value="{{ status }}" {% if candidate.status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          审核状态
+          <select name="review_status">
+            {% for status in review_statuses %}
+              <option value="{{ status }}" {% if candidate.review_status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="wide">
+          技能
+          <textarea name="skills">{{ candidate.skills }}</textarea>
+        </label>
+        <label class="wide">
+          教育背景
+          <textarea name="education">{{ candidate.education }}</textarea>
+        </label>
+        <label class="wide">
+          工作经验
+          <textarea name="work_experience">{{ candidate.work_experience }}</textarea>
+        </label>
+        <label class="wide">
+          AI 摘要
+          <textarea name="ai_summary">{{ candidate.ai_summary }}</textarea>
+        </label>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-header">
+        <h2>面试评价</h2>
+      </div>
+      <div class="side-form">
+        <label>
+          面试备注
+          <textarea name="interview_comments">{{ candidate.evaluation.interview_comments if candidate.evaluation else "" }}</textarea>
+        </label>
+        <label>
+          HR 评价
+          <textarea name="hr_evaluation">{{ candidate.evaluation.hr_evaluation if candidate.evaluation else "" }}</textarea>
+        </label>
+        <label>
+          下一步
+          <textarea name="next_steps">{{ candidate.evaluation.next_steps if candidate.evaluation else "" }}</textarea>
+        </label>
+        {% if candidate.resume %}
+          <div class="file-card">
+            <strong>原始简历</strong>
+            <span>{{ candidate.resume.original_filename }}</span>
+            <small>{{ candidate.resume.file_type | upper }} · {{ candidate.resume.uploaded_at.strftime("%Y-%m-%d %H:%M") }}</small>
+          </div>
+        {% endif %}
+        <button class="btn primary full" type="submit">保存审核</button>
+      </div>
+    </aside>
+  </form>
+{% endblock %}

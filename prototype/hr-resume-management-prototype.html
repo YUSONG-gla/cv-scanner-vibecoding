@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HR Resume Management Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d9dee7;
+      --line-soft: #e8ebf0;
+      --text: #1f2933;
+      --muted: #697386;
+      --nav: #17324d;
+      --nav-2: #214968;
+      --blue: #2563a9;
+      --green: #2f7d58;
+      --amber: #a86213;
+      --red: #b42318;
+      --teal: #1f766e;
+      --purple: #6b4aa0;
+      --shadow: 0 12px 28px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .board {
+      width: min(1520px, calc(100vw - 40px));
+      margin: 24px auto 44px;
+    }
+
+    .board-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    .board-title h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .board-title p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .legend {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .legend span,
+    .badge,
+    .status {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .prototype-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.8fr) minmax(680px, 1.5fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .right-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .frame {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .frame-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfe;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      min-height: 620px;
+      background: #fff;
+    }
+
+    .sidebar {
+      background: var(--nav);
+      color: #dbe8f3;
+      padding: 18px 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #e9f3fb;
+      color: var(--nav);
+      font-weight: 800;
+    }
+
+    .nav-group {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 9px;
+      border-radius: 6px;
+      color: #dbe8f3;
+      text-decoration: none;
+    }
+
+    .nav-item.active {
+      background: var(--nav-2);
+      color: #fff;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 18px;
+    }
+
+    .content {
+      background: #f7f8fa;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      min-height: 62px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .page-title h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .page-title p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions,
+    .filters,
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      cursor: default;
+      white-space: nowrap;
+    }
+
+    .btn.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.icon-only {
+      width: 34px;
+      padding: 0;
+    }
+
+    .page-body {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card,
+    .panel,
+    .candidate-card,
+    .login-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .stat-card {
+      padding: 14px;
+      min-height: 96px;
+    }
+
+    .stat-card .label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stat-number {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: 0;
+    }
+
+    .trend {
+      margin-top: 8px;
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 14px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .panel-title {
+      font-weight: 700;
+    }
+
+    .panel-body {
+      padding: 14px;
+    }
+
+    .pipeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .pipeline-row {
+      display: grid;
+      grid-template-columns: 82px 1fr 34px;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 99px;
+      background: #e7edf4;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+    }
+
+    .position-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .position-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .position-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .position-item strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .position-item small {
+      color: var(--muted);
+    }
+
+    .login-screen {
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+      background:
+        linear-gradient(120deg, rgba(37, 99, 169, 0.08), rgba(47, 125, 88, 0.08)),
+        #f7f8fa;
+    }
+
+    .login-card {
+      width: min(380px, 100%);
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .login-logo .brand-mark {
+      background: var(--nav);
+      color: #fff;
+    }
+
+    .login-card h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    .login-card p {
+      margin: 0 0 22px;
+      color: var(--muted);
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .field input,
+    .field select,
+    .field textarea,
+    .search {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .field textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .login-card .btn {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .resume-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 14px;
+    }
+
+    .upload-box {
+      min-height: 180px;
+      border: 1.5px dashed #9eb2c8;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 18px;
+      background: #f8fbfd;
+    }
+
+    .upload-box strong {
+      display: block;
+      margin: 8px 0 3px;
+    }
+
+    .upload-box span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line-soft);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f3f6f9;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .candidate-name {
+      display: grid;
+      gap: 2px;
+    }
+
+    .candidate-name strong {
+      font-weight: 700;
+    }
+
+    .candidate-name small {
+      color: var(--muted);
+    }
+
+    .status.new {
+      color: var(--blue);
+      border-color: #bfd4ef;
+      background: #edf5ff;
+    }
+
+    .status.screening {
+      color: var(--amber);
+      border-color: #f0d2a8;
+      background: #fff7ed;
+    }
+
+    .status.interview {
+      color: var(--purple);
+      border-color: #d9caf2;
+      background: #f6f1ff;
+    }
+
+    .status.offer {
+      color: var(--green);
+      border-color: #bdddcf;
+      background: #eefaf4;
+    }
+
+    .status.review {
+      color: var(--teal);
+      border-color: #b8ddd8;
+      background: #effaf8;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.75fr);
+      gap: 14px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .profile-field {
+      border: 1px solid var(--line-soft);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #fbfcfd;
+      min-height: 58px;
+    }
+
+    .profile-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .profile-field span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .profile-field strong {
+      font-weight: 650;
+    }
+
+    .score-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .score-line:last-child {
+      border-bottom: 0;
+    }
+
+    .score-line small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .score {
+      font-weight: 800;
+      color: var(--blue);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .dot {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 50%;
+      border: 4px solid #d7e7f5;
+      background: var(--blue);
+    }
+
+    .timeline-item strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .timeline-item small {
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .prototype-grid,
+      .dashboard-grid,
+      .resume-layout,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .stats,
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .board {
+        width: min(100vw - 20px, 1520px);
+        margin-top: 12px;
+      }
+
+      .board-header,
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="board-header">
+      <div class="board-title">
+        <h1>HR 简历管理系统原型图</h1>
+        <p>基于改进版 Prompt 绘制的 MVP 界面结构</p>
+      </div>
+      <div class="legend" aria-label="prototype legend">
+        <span>登录</span>
+        <span>仪表盘</span>
+        <span>简历管理</span>
+        <span>候选人详情</span>
+      </div>
+    </header>
+
+    <section class="prototype-grid">
+      <article class="frame">
+        <div class="frame-label">
+          <span>Screen 01</span>
+          <span>Login</span>
+        </div>
+        <div class="login-screen">
+          <section class="login-card">
+            <div class="login-logo">
+              <div class="brand-mark">HR</div>
+              <div>
+                <strong>Talent Desk</strong>
+                <div style="color: var(--muted); font-size: 12px;">Resume Management</div>
+              </div>
+            </div>
+            <h2>HR 登录</h2>
+            <p>使用员工账号进入招聘工作台</p>
+            <div class="field">
+              <label for="employee-id">员工 ID</label>
+              <input id="employee-id" value="HR-1024" aria-label="员工 ID">
+            </div>
+            <div class="field">
+              <label for="password">密码</label>
+              <input id="password" type="password" value="password" aria-label="密码">
+            </div>
+            <button class="btn primary" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+              登录
+            </button>
+          </section>
+        </div>
+      </article>
+
+      <div class="right-stack">
+        <article class="frame">
+          <div class="frame-label">
+            <span>Screen 02</span>
+            <span>Dashboard</span>
+          </div>
+          <div class="app-shell">
+            <aside class="sidebar">
+              <div class="brand">
+                <div class="brand-mark">HR</div>
+                <span>Talent Desk</span>
+              </div>
+              <nav class="nav-group" aria-label="main">
+                <a class="nav-item active" href="#">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                  仪表盘
+                </a>
+                <a class="nav-item" href="#">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+                  简历管理
+                </a>
+                <a class="nav-item" href="#">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  候选人
+                </a>
+                <a class="nav-item" href="#">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+                  面试安排
+                </a>
+              </nav>
+            </aside>
+            <section class="content">
+              <header class="topbar">
+                <div class="page-title">
+                  <h2>招聘仪表盘</h2>
+                  <p>今日更新：13 份简历，5 位候选人进入面试</p>
+                </div>
+                <div class="top-actions">
+                  <button class="btn icon-only" type="button" aria-label="搜索">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                  </button>
+                  <button class="btn primary" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                    上传简历
+                  </button>
+                </div>
+              </header>
+              <div class="page-body">
+                <section class="stats">
+                  <div class="stat-card">
+                    <div class="label">简历总数 <span class="badge">+18%</span></div>
+                    <div class="stat-number">248</div>
+                    <div class="trend">本周新增 42 份</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="label">开放岗位 <span class="badge">Active</span></div>
+                    <div class="stat-number">12</div>
+                    <div class="trend">4 个岗位优先招聘</div>
+                  </div>
+                  <div class="stat-card">
+                    <div class="label">面试中 <span class="badge">Pipeline</span></div>
+                    <div class="stat-number">36</div>
+                    <div class="trend">8 人等待反馈</div>
+                  </div>
+                </section>
+
+                <section class="dashboard-grid">
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">候选人流程</div>
+                      <span class="badge">按状态</span>
+                    </div>
+                    <div class="panel-body pipeline">
+                      <div class="pipeline-row"><span>New</span><div class="bar"><span style="width: 82%;"></span></div><strong>74</strong></div>
+                      <div class="pipeline-row"><span>Screening</span><div class="bar"><span style="width: 58%; background: var(--amber);"></span></div><strong>52</strong></div>
+                      <div class="pipeline-row"><span>Interview</span><div class="bar"><span style="width: 40%; background: var(--purple);"></span></div><strong>36</strong></div>
+                      <div class="pipeline-row"><span>Offer</span><div class="bar"><span style="width: 12%; background: var(--green);"></span></div><strong>11</strong></div>
+                    </div>
+                  </div>
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">优先岗位</div>
+                      <span class="badge">12 open</span>
+                    </div>
+                    <div class="panel-body position-list">
+                      <div class="position-item"><div><strong>Python Backend Engineer</strong><small>42 applicants · 7 shortlisted</small></div><span class="status interview">Interview</span></div>
+                      <div class="position-item"><div><strong>HR Operations Specialist</strong><small>31 applicants · 12 unreviewed</small></div><span class="status screening">Screening</span></div>
+                      <div class="position-item"><div><strong>Data Analyst</strong><small>26 applicants · 3 offers pending</small></div><span class="status offer">Offer</span></div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <article class="frame">
+          <div class="frame-label">
+            <span>Screen 03</span>
+            <span>Resume Management</span>
+          </div>
+          <div class="app-shell">
+            <aside class="sidebar">
+              <div class="brand">
+                <div class="brand-mark">HR</div>
+                <span>Talent Desk</span>
+              </div>
+              <nav class="nav-group" aria-label="main">
+                <a class="nav-item" href="#">仪表盘</a>
+                <a class="nav-item active" href="#">简历管理</a>
+                <a class="nav-item" href="#">候选人</a>
+                <a class="nav-item" href="#">面试安排</a>
+              </nav>
+            </aside>
+            <section class="content">
+              <header class="topbar">
+                <div class="page-title">
+                  <h2>简历管理</h2>
+                  <p>上传、AI 解析、审核并分类候选人资料</p>
+                </div>
+                <div class="top-actions">
+                  <button class="btn" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+                    筛选
+                  </button>
+                  <button class="btn primary" type="button">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    新增上传
+                  </button>
+                </div>
+              </header>
+              <div class="page-body">
+                <section class="resume-layout">
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">上传简历</div>
+                    </div>
+                    <div class="panel-body">
+                      <div class="upload-box">
+                        <div>
+                          <svg class="icon" style="width: 34px; height: 34px; color: var(--blue);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+                          <strong>拖拽 PDF / Word 到这里</strong>
+                          <span>支持 .pdf .doc .docx</span>
+                        </div>
+                      </div>
+                      <div class="field" style="margin-top: 14px;">
+                        <label>投递岗位</label>
+                        <select>
+                          <option>Python Backend Engineer</option>
+                          <option>Data Analyst</option>
+                          <option>HR Operations Specialist</option>
+                        </select>
+                      </div>
+                      <button class="btn primary" type="button" style="width: 100%;">开始 AI 解析</button>
+                    </div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">简历数据库</div>
+                      <div class="filters">
+                        <input class="search" style="width: 210px;" value="Python OR FastAPI" aria-label="搜索关键词">
+                        <select style="min-height: 34px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 9px;">
+                          <option>全部状态</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="panel-body" style="padding: 0;">
+                      <div class="table-wrap">
+                        <table>
+                          <thead>
+                            <tr>
+                              <th>候选人</th>
+                              <th>岗位</th>
+                              <th>技能</th>
+                              <th>状态</th>
+                              <th>审核</th>
+                              <th>上传时间</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td><div class="candidate-name"><strong>陈佳怡</strong><small>jiayi.chen@email.com</small></div></td>
+                              <td>Python Backend Engineer</td>
+                              <td>FastAPI, SQLAlchemy</td>
+                              <td><span class="status interview">Interview</span></td>
+                              <td><span class="status review">Reviewed</span></td>
+                              <td>2026-06-19</td>
+                            </tr>
+                            <tr>
+                              <td><div class="candidate-name"><strong>Michael Brown</strong><small>m.brown@email.com</small></div></td>
+                              <td>Data Analyst</td>
+                              <td>Python, Tableau</td>
+                              <td><span class="status screening">Screening</span></td>
+                              <td><span class="status new">Unreviewed</span></td>
+                              <td>2026-06-18</td>
+                            </tr>
+                            <tr>
+                              <td><div class="candidate-name"><strong>李文婷</strong><small>138****0921</small></div></td>
+                              <td>HR Operations Specialist</td>
+                              <td>ATS, Payroll</td>
+                              <td><span class="status new">New</span></td>
+                              <td><span class="status screening">Needs Follow-up</span></td>
+                              <td>2026-06-18</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </article>
+
+        <article class="frame">
+          <div class="frame-label">
+            <span>Screen 04</span>
+            <span>Candidate Detail</span>
+          </div>
+          <div class="app-shell">
+            <aside class="sidebar">
+              <div class="brand">
+                <div class="brand-mark">HR</div>
+                <span>Talent Desk</span>
+              </div>
+              <nav class="nav-group" aria-label="main">
+                <a class="nav-item" href="#">仪表盘</a>
+                <a class="nav-item active" href="#">简历管理</a>
+                <a class="nav-item" href="#">候选人</a>
+                <a class="nav-item" href="#">面试安排</a>
+              </nav>
+            </aside>
+            <section class="content">
+              <header class="topbar">
+                <div class="page-title">
+                  <h2>陈佳怡 · 候选人详情</h2>
+                  <p>Python Backend Engineer · AI 解析结果待最终确认</p>
+                </div>
+                <div class="row-actions">
+                  <button class="btn" type="button">下载原简历</button>
+                  <button class="btn primary" type="button">保存审核</button>
+                </div>
+              </header>
+              <div class="page-body">
+                <section class="detail-grid">
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">AI 解析资料</div>
+                      <span class="status review">Reviewed</span>
+                    </div>
+                    <div class="panel-body">
+                      <div class="profile-grid">
+                        <div class="profile-field"><span>姓名</span><strong>陈佳怡</strong></div>
+                        <div class="profile-field"><span>性别</span><strong>未在简历中明确</strong></div>
+                        <div class="profile-field"><span>邮箱</span><strong>jiayi.chen@email.com</strong></div>
+                        <div class="profile-field"><span>电话</span><strong>+44 7700 900123</strong></div>
+                        <div class="profile-field"><span>所在地</span><strong>London</strong></div>
+                        <div class="profile-field"><span>经验年限</span><strong>5 年</strong></div>
+                        <div class="profile-field full"><span>技能</span><strong>Python, FastAPI, SQLAlchemy, PostgreSQL, Docker, REST API</strong></div>
+                        <div class="profile-field full"><span>AI 摘要</span><strong>后端工程师候选人，具备 API 设计、数据库建模和云端部署经验，近期项目与岗位要求匹配度较高。</strong></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="panel">
+                    <div class="panel-header">
+                      <div class="panel-title">审核与评价</div>
+                      <span class="badge">HR editable</span>
+                    </div>
+                    <div class="panel-body">
+                      <div class="score-line">
+                        <div><strong>岗位匹配度</strong><small>技能与经验综合</small></div>
+                        <span class="score">86</span>
+                      </div>
+                      <div class="score-line">
+                        <div><strong>资料完整度</strong><small>联系方式与经历字段</small></div>
+                        <span class="score">92</span>
+                      </div>
+                      <div class="field" style="margin-top: 12px;">
+                        <label>面试备注</label>
+                        <textarea>一面重点确认系统设计经验、团队协作方式，以及是否熟悉异步任务处理。</textarea>
+                      </div>
+                      <div class="field">
+                        <label>HR 评价</label>
+                        <textarea>沟通清晰，后端经验扎实，建议进入技术面试。</textarea>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">招聘流程记录</div>
+                    <button class="btn" type="button">更新状态</button>
+                  </div>
+                  <div class="panel-body timeline">
+                    <div class="timeline-item"><span class="dot"></span><div><strong>简历上传并完成 AI 解析</strong><small>2026-06-19 09:42 · HR-1024</small></div></div>
+                    <div class="timeline-item"><span class="dot" style="background: var(--teal);"></span><div><strong>HR 完成资料审核</strong><small>2026-06-19 10:18 · 字段已确认</small></div></div>
+                    <div class="timeline-item"><span class="dot" style="background: var(--purple);"></span><div><strong>进入一面邀约</strong><small>建议安排本周四或周五</small></div></div>
+                  </div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+hr_resume_app.db
+uploads/*
+!uploads/.gitkeep
+server.*.log

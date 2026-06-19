@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Talent Desk{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  {% if user %}
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">HR</div>
+          <div>
+            <strong>Talent Desk</strong>
+            <span>Resume Management</span>
+          </div>
+        </div>
+        <nav class="nav-group" aria-label="主导航">
+          <a class="nav-item {% if active_page == 'dashboard' %}active{% endif %}" href="/dashboard">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            仪表盘
+          </a>
+          <a class="nav-item {% if active_page == 'resumes' %}active{% endif %}" href="/resumes">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+            简历管理
+          </a>
+        </nav>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1>{% block page_title %}{% endblock %}</h1>
+            <p>{% block page_subtitle %}{% endblock %}</p>
+          </div>
+          <div class="top-actions">
+            <span class="user-pill">{{ user.name }} · {{ user.role }}</span>
+            <form method="post" action="/logout">
+              <button class="btn" type="submit">退出</button>
+            </form>
+            {% block top_actions %}{% endblock %}
+          </div>
+        </header>
+        <section class="page-body">
+          {% block content %}{% endblock %}
+        </section>
+      </main>
+    </div>
+  {% else %}
+    {% block public_content %}{% endblock %}
+  {% endif %}
+</body>
+</html>

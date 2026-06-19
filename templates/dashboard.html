@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}招聘仪表盘 · Talent Desk{% endblock %}
+{% block page_title %}招聘仪表盘{% endblock %}
+{% block page_subtitle %}总览简历数量、开放岗位和面试流程{% endblock %}
+{% block top_actions %}
+  <a class="btn primary" href="/resumes">上传简历</a>
+{% endblock %}
+{% block content %}
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span>简历总数</span>
+      <strong>{{ resume_count }}</strong>
+      <small>已上传到简历库</small>
+    </article>
+    <article class="stat-card">
+      <span>开放岗位</span>
+      <strong>{{ open_positions }}</strong>
+      <small>当前招聘中</small>
+    </article>
+    <article class="stat-card">
+      <span>面试中</span>
+      <strong>{{ interview_count }}</strong>
+      <small>状态为 Interview</small>
+    </article>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="panel">
+      <div class="panel-header">
+        <h2>候选人流程</h2>
+        <span class="badge">按状态统计</span>
+      </div>
+      <div class="pipeline-list">
+        {% for status in ["New", "Screening", "Interview", "Offer", "Rejected", "Hired"] %}
+          {% set count = status_counts.get(status, 0) %}
+          <div class="pipeline-row">
+            <span>{{ status }}</span>
+            <div class="bar"><i style="width: {{ [count * 12, 100] | min }}%"></i></div>
+            <strong>{{ count }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+
+    <article class="panel">
+      <div class="panel-header">
+        <h2>开放岗位</h2>
+        <span class="badge">{{ positions | length }} open</span>
+      </div>
+      <div class="position-list">
+        {% for position in positions %}
+          <div class="position-item">
+            <div>
+              <strong>{{ position.title }}</strong>
+              <small>{{ position.department }} · {{ position.candidates | length }} candidates</small>
+            </div>
+            <span class="status open">{{ position.status }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

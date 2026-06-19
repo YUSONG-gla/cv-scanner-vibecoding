@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}HR 登录 · Talent Desk{% endblock %}
+{% block public_content %}
+  <main class="login-screen">
+    <section class="login-card">
+      <div class="login-logo">
+        <div class="brand-mark">HR</div>
+        <div>
+          <strong>Talent Desk</strong>
+          <span>Resume Management</span>
+        </div>
+      </div>
+      <h1>HR 登录</h1>
+      <p>使用员工账号进入招聘工作台</p>
+      {% if error %}
+        <div class="alert">{{ error }}</div>
+      {% endif %}
+      <form method="post" action="/login">
+        <label>
+          员工 ID
+          <input name="employee_id" value="HR-1024" required>
+        </label>
+        <label>
+          密码
+          <input name="password" type="password" value="password" required>
+        </label>
+        <button class="btn primary full" type="submit">登录</button>
+      </form>
+      <div class="login-hint">Demo: HR-1024 / password</div>
+    </section>
+  </main>
+{% endblock %}
